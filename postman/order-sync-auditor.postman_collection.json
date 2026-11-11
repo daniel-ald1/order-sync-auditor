@@ -1,0 +1,74 @@
+{
+  "info": {
+    "name": "Order Sync Auditor - Mock WMS API",
+    "_postman_id": "9f7d6e2a-4c11-4a8e-9b25-1d08a4c21901",
+    "description": "Contract and reconciliation checks against the local Mock WMS API (http://127.0.0.1:8089).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8089"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/v1/health"
+      }
+    },
+    {
+      "name": "2. Lookup Dropped Webhook Order (404 Expected)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/v1/fulfillments/ORD-1005"
+      }
+    },
+    {
+      "name": "3. Lookup Duplicate Shipment Order (2 Tracking Codes)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/v1/fulfillments/ORD-1031"
+      }
+    },
+    {
+      "name": "4. Validate Clean Dispatch Payload (200 OK)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"order_id\": \"ORD-1999\",\n  \"customer_city\": \"Bogota\",\n  \"postal_code\": \"110111\",\n  \"recipient_phone\": \"+573001234567\",\n  \"sku\": \"SKU-KB-101\",\n  \"ordered_qty\": 2\n}"
+        },
+        "url": "{{baseUrl}}/v1/fulfillments/validate"
+      }
+    },
+    {
+      "name": "5. Reproduce 422 Contract Rejection (Bad Postal Code + Missing Phone)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"order_id\": \"ORD-1022\",\n  \"customer_city\": \"Medellin\",\n  \"postal_code\": \"ABC-99\",\n  \"recipient_phone\": \"\",\n  \"sku\": \"SKU-MS-204\",\n  \"ordered_qty\": 1\n}"
+        },
+        "url": "{{baseUrl}}/v1/fulfillments/validate"
+      }
+    }
+  ]
+}
