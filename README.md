@@ -4,6 +4,8 @@ Out of 250 orders across a 48-hour window, 36 drifted out of sync between the Co
 
 Most support queues discover integration drift the slow way: a customer writes in four days later asking why their paid order never moved, or finance spots two tracking numbers billed against a single checkout. This tool catches all five failure modes before they hit the ticket queue. It loads a deterministic 250-order snapshot into SQLite, serves the warehouse side over a local REST API, runs SQL reconciliation checks across both sides, and ranks every mismatch by severity and COP exposure.
 
+![Terminal audit summary showing all five failure modes and their COP exposure](assets/audit-summary.png)
+
 ## Audit findings on the 250-order snapshot
 
 | Severity | Failure Mode | Orders | COP Exposure | What went wrong |
